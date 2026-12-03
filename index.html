@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Princess! 💖🎂</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap');
+
+    :root {
+      --pink-bg: #fff0f3;
+      --pink-soft: #ffccd5;
+      --pink-mid: #ff758f;
+      --rose-main: #ff4d6d;
+      --red-deep: #c9184a;
+      --red-dark: #800f2f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top left, #ffe5ec 0%, #fff0f3 45%, #ffd6e0 100%);
+      color: var(--red-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-cursive {
+      font-family: 'Pacifico', cursive;
+    }
+
+    .font-cute {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Floating background hearts */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -60px;
+      animation: floatUp linear infinite;
+      opacity: 0.45;
+      user-select: none;
+    }
+
+    /* Floating photo stickers drifting gently in background */
+    .float-photo-sticker {
+      position: absolute;
+      bottom: -140px;
+      width: 76px;
+      background: #ffffff;
+      padding: 4px 4px 12px 4px;
+      border-radius: 12px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(201, 24, 74, 0.16), 0 0 0 1.5px #ffb3c1;
+      animation: floatPhotoUp linear infinite;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .float-photo-sticker {
+        width: 92px;
+        padding: 5px 5px 14px 5px;
+      }
+    }
+
+    .float-photo-sticker .sticker-img-wrap {
+      border-radius: 8px;
+    }
+
+    .float-photo-sticker .sticker-fallback {
+      font-size: 9px;
+      padding: 4px;
+    }
+
+    @keyframes floatPhotoUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(var(--r-start, -8deg)) scale(0.9);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      50% {
+        transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(var(--r-mid, 6deg)) scale(1);
+      }
+      88% {
+        opacity: 0.82;
+      }
+      100% {
+        transform: translateY(-118vh) translateX(calc(var(--sway, 18px) * -0.6)) rotate(var(--r-end, -6deg)) scale(0.95);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.55;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Page transitions */
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .page.active {
+      display: flex;
+      animation: pageIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Cute die-cut / polaroid sticker style */
+    .photo-sticker {
+      background: #ffffff;
+      padding: 6px 6px 18px 6px;
+      border-radius: 14px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(201, 24, 74, 0.18), 0 0 0 2px #ffb3c1;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      position: relative;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .photo-sticker {
+        width: 138px;
+        padding: 8px 8px 22px 8px;
+      }
+    }
+
+    .photo-sticker:hover {
+      transform: scale(1.08) rotate(0deg) !important;
+      box-shadow: 0 16px 32px rgba(201, 24, 74, 0.28), 0 0 0 3px #ff4d6d;
+      z-index: 20;
+    }
+
+    /* Cute tape on top of sticker */
+    .photo-sticker::before {
+      content: '💕';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      background: #ffe5ec;
+      border: 1.5px solid #ff8fa3;
+      border-radius: 999px;
+      padding: 0 6px;
+      line-height: 20px;
+      box-shadow: 0 2px 6px rgba(201, 24, 74, 0.15);
+    }
+
+    .sticker-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffe5ec, #ffb3c1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .sticker-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sticker-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      color: #c9184a;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .sticker-caption {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #c9184a;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn-cute {
+      background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+      color: #ffffff;
+      border: 2px solid #fff0f3;
+      box-shadow: 0 8px 20px rgba(201, 24, 74, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-cute:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 26px rgba(201, 24, 74, 0.42);
+      filter: brightness(1.05);
+    }
+
+    .btn-cute:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .pulse-cute {
+      animation: gentlePulse 2.2s ease-in-out infinite;
+    }
+
+    /* Cake animations */
+    .cake-container {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+      user-select: none;
+    }
+
+    .cake-container:hover {
+      transform: scale(1.03);
+    }
+
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flicker 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-3deg); opacity: 0.95; }
+      50% { transform: scale(1.12, 0.95) rotate(3deg); opacity: 1; }
+      100% { transform: scale(0.95, 1.1) rotate(-2deg); opacity: 0.9; }
+    }
+
+    .cake-cut .candle-flame {
+      animation: blowOut 0.4s ease forwards;
+    }
+
+    @keyframes blowOut {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0) translateY(-10px); opacity: 0; }
+    }
+
+    .cake-slice {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cake-cut .cake-slice {
+      transform: translate(26px, 10px) rotate(6deg);
+    }
+
+    .cake-knife {
+      position: absolute;
+      top: -28px;
+      right: 12px;
+      font-size: 40px;
+      opacity: 0;
+      transform: translate(20px, -25px) rotate(-25deg);
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+
+    .cake-cut .cake-knife {
+      animation: sliceDown 0.9s ease forwards;
+    }
+
+    @keyframes sliceDown {
+      0% { opacity: 0; transform: translate(20px, -30px) rotate(-20deg); }
+      35% { opacity: 1; transform: translate(-24px, 12px) rotate(-45deg); }
+      70% { opacity: 1; transform: translate(-28px, 34px) rotate(-55deg); }
+      100% { opacity: 0; transform: translate(-35px, 45px) rotate(-60deg); }
+    }
+
+    /* Word by word animation */
+    .word-span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      margin-right: 0.28em;
+    }
+
+    .word-span.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cute card styling */
+    .cute-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 3px solid #ffb3c1;
+      box-shadow: 0 18px 45px rgba(201, 24, 74, 0.14);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+  <!-- Floating Hearts & Sparkles Background -->
+  <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+
+  <!-- Top Bar: Cute Sound Toggle & Progress -->
+  <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-4 flex items-center justify-between">
+    <div class="flex items-center gap-2 bg-white/80 backdrop-blur-sm border-2 border-pink-200 rounded-full px-3.5 py-1.5 shadow-sm">
+      <span class="text-sm font-bold text-rose-600" id="pageIndicator">Page 1 of 5</span>
+      <div class="flex gap-1.5 ml-1" id="progressDots">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 transition-all"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-200 transition-all"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-200 transition-all"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-200 transition-all"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-200 transition-all"></span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="backBtn" type="button" class="hidden bg-white/85 hover:bg-pink-50 text-rose-600 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full border-2 border-pink-200 shadow-sm transition">
+        ← Back
+      </button>
+      <button id="soundToggle" type="button" class="bg-white/85 hover:bg-pink-50 text-rose-600 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-pink-200 shadow-sm transition">
+        🔊 Sound: On
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="relative z-10 flex-1 flex items-center justify-center w-full max-w-4xl mx-auto px-4 py-6">
+
+    <!-- ==================== PAGE 1: WELCOME & BDAY WISHING ==================== -->
+    <section id="page1" class="page active w-full flex-col items-center text-center gap-6">
+      <!-- Top Sticker Row -->
+      <div class="flex flex-wrap justify-center gap-4 sm:gap-8">
+        <div class="photo-sticker" style="transform: rotate(-7deg);">
+          <div class="sticker-img-wrap">
+            <div class="sticker-fallback" data-photo="photos/photo1.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 1 💕</span></div>
+          </div>
+          <div class="sticker-caption">My Cutie 🌸</div>
+        </div>
+        <div class="photo-sticker" style="transform: rotate(6deg);">
+          <div class="sticker-img-wrap">
+            <div class="sticker-fallback" data-photo="photos/photo2.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 2 🍓</span></div>
+          </div>
+          <div class="sticker-caption">Birthday Girl 👑</div>
+        </div>
+      </div>
+
+      <!-- Main Welcome Card -->
+      <div class="cute-card rounded-3xl p-6 sm:p-10 max-w-xl w-full relative overflow-hidden">
+        <div class="text-4xl sm:text-5xl mb-3">🎀🎂✨</div>
+        <h1 class="font-cursive text-3xl sm:text-5xl text-rose-600 mb-3 leading-snug">
+          Happy Birthday, My Princess!
+        </h1>
+        <p class="font-cute text-base sm:text-lg text-rose-800/90 mb-4 leading-relaxed">
+          Today is all about celebrating the sweetest, cutest, and most special person in my life. 💖
+        </p>
+        <div class="bg-pink-50 border-2 border-dashed border-pink-300 rounded-2xl p-4 mb-6">
+          <p class="font-bold text-rose-700 text-sm sm:text-base">
+            🌟 Before we begin… close your eyes for a second and make a birthday wish!
+          </p>
+        </div>
+
+        <button id="btnMadeWish" type="button" class="btn-cute pulse-cute font-cute text-lg sm:text-xl px-8 py-3.5 rounded-full inline-flex items-center gap-2">
+          <span>I made my wish</span>
+          <span>✨💖</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: SURPRISE CARD ==================== -->
+    <section id="page2" class="page w-full flex-col items-center text-center gap-6">
+      <div class="cute-card rounded-3xl p-6 sm:p-10 max-w-xl w-full">
+        <div class="inline-block bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm px-4 py-1 rounded-full mb-4 border border-pink-300">
+          💌 Special Delivery
+        </div>
+
+        <h2 class="font-cursive text-3xl sm:text-4xl text-rose-600 mb-2">
+          I have something for you…
+        </h2>
+        <p class="font-cute text-lg sm:text-xl text-rose-500 mb-6">
+          a tiny birthday surprise for my princess 👑💕
+        </p>
+
+        <!-- Sticker + Card Below -->
+        <div class="relative bg-gradient-to-br from-rose-50 via-pink-50 to-red-50 border-2 border-rose-300 rounded-2xl p-6 shadow-inner mb-2">
+          <div class="flex justify-center gap-4 mb-5">
+            <div class="photo-sticker" style="transform: rotate(-5deg);">
+              <div class="sticker-img-wrap">
+                <div class="sticker-fallback" data-photo="photos/photo3.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 3 🎀</span></div>
+              </div>
+              <div class="sticker-caption">Always Smiling 💖</div>
+            </div>
+            <div class="photo-sticker" style="transform: rotate(5deg);">
+              <div class="sticker-img-wrap">
+                <div class="sticker-fallback" data-photo="photos/photo4.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 4 🍒</span></div>
+              </div>
+              <div class="sticker-caption">So Adorable ❤️</div>
+            </div>
+          </div>
+
+          <p class="text-rose-800 font-semibold text-sm sm:text-base mb-5">
+            Are you ready to see what's waiting for you inside? 🎁
+          </p>
+
+          <button id="btnOpenSurprise" type="button" class="btn-cute pulse-cute font-cute text-base sm:text-lg px-7 py-3 rounded-full inline-flex items-center gap-2">
+            <span>Click here for your surprise</span>
+            <span>🎁✨</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: WISH + STICKERS + CUT THE CAKE ==================== -->
+    <section id="page3" class="page w-full flex-col items-center text-center gap-5">
+      <div class="cute-card rounded-3xl p-5 sm:p-8 max-w-2xl w-full">
+        <h2 class="font-cursive text-2xl sm:text-4xl text-rose-600 mb-2">
+          Close your eyes, make a wish…
+        </h2>
+        <p class="font-cute text-base sm:text-lg text-rose-500 mb-5">
+          I hope your wish comes true! 🕯️💫
+        </p>
+
+        <!-- Stickers flanking the cake -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-5 my-2">
+          <div class="flex md:flex-col gap-3">
+            <div class="photo-sticker" style="transform: rotate(-6deg);">
+              <div class="sticker-img-wrap">
+                <div class="sticker-fallback" data-photo="photos/photo5.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 5 🌷</span></div>
+              </div>
+              <div class="sticker-caption">Sweetheart 💗</div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Birthday Cake -->
+          <div class="flex flex-col items-center">
+            <div id="cakeTrigger" class="cake-container relative p-3 rounded-2xl bg-pink-50/70 border-2 border-pink-200" title="Click to cut the cake!">
+              <div class="cake-knife" aria-hidden="true">🔪</div>
+              <svg id="birthdayCake" width="220" height="210" viewBox="0 0 220 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="max-w-full h-auto">
+                <!-- Plate -->
+                <ellipse cx="110" cy="188" rx="92" ry="14" fill="#ffd6e0" stroke="#ff8fa3" stroke-width="3"/>
+
+                <!-- Main Cake Base -->
+                <rect x="40" y="122" width="140" height="60" rx="14" fill="#ff758f" stroke="#c9184a" stroke-width="3"/>
+                <!-- Frosting drips base -->
+                <path d="M40 132 Q55 148 70 132 Q85 148 100 132 Q115 148 130 132 Q145 148 160 132 Q175 148 180 132 L180 122 Q180 112 170 112 L50 112 Q40 112 40 122 Z" fill="#fff0f3" stroke="#ff4d6d" stroke-width="2.5"/>
+
+                <!-- Top Tier -->
+                <rect x="62" y="74" width="96" height="44" rx="12" fill="#ff4d6d" stroke="#c9184a" stroke-width="3"/>
+                <path d="M62 84 Q74 96 86 84 Q98 96 110 84 Q122 96 134 84 Q146 96 158 84 L158 76 Q158 68 150 68 L70 68 Q62 68 62 76 Z" fill="#ffffff" stroke="#ff758f" stroke-width="2.5"/>
+
+                <!-- Cute Hearts on Cake -->
+                <text x="64" y="164" font-size="18">🍓</text>
+                <text x="102" y="166" font-size="18">💖</text>
+                <text x="138" y="164" font-size="18">🍓</text>
+
+                <!-- Cuttable Slice Overlay -->
+                <g class="cake-slice">
+                  <path d="M126 122 L166 122 Q178 122 178 132 L178 172 Q178 182 166 182 L126 182 Z" fill="#ff8fa3" stroke="#c9184a" stroke-width="2.5"/>
+                  <path d="M126 122 L178 122 L178 134 Q165 146 152 134 Q139 146 126 134 Z" fill="#fff0f3" stroke="#ff4d6d" stroke-width="2"/>
+                  <text x="143" y="164" font-size="16">🍒</text>
+                </g>
+
+                <!-- Candles -->
+                <rect x="82" y="42" width="8" height="26" rx="3" fill="#ffccd5" stroke="#c9184a" stroke-width="2"/>
+                <rect x="106" y="36" width="8" height="32" rx="3" fill="#ffe5ec" stroke="#c9184a" stroke-width="2"/>
+                <rect x="130" y="42" width="8" height="26" rx="3" fill="#ffccd5" stroke="#c9184a" stroke-width="2"/>
+
+                <!-- Flames -->
+                <path class="candle-flame" d="M86 24 C81 31 81 39 86 41 C91 39 91 31 86 24 Z" fill="#ffb703" stroke="#fb8500" stroke-width="1.5"/>
+                <path class="candle-flame" d="M110 18 C105 25 105 33 110 35 C115 33 115 25 110 18 Z" fill="#ffb703" stroke="#fb8500" stroke-width="1.5"/>
+                <path class="candle-flame" d="M134 24 C129 31 129 39 134 41 C139 39 139 31 134 24 Z" fill="#ffb703" stroke="#fb8500" stroke-width="1.5"/>
+              </svg>
+              <p class="text-xs font-bold text-rose-500 mt-1" id="cakeHint">Tap the cake or the button below!</p>
+            </div>
+
+            <div class="mt-4 flex flex-col sm:flex-row gap-3 items-center">
+              <button id="btnCutCake" type="button" class="btn-cute pulse-cute font-cute text-base sm:text-lg px-7 py-3 rounded-full">
+                🔪 Cut the Bday Cake! 🎂
+              </button>
+              <button id="btnToPage4" type="button" class="hidden bg-white hover:bg-pink-50 text-rose-600 border-2 border-rose-400 font-cute text-base sm:text-lg px-6 py-3 rounded-full shadow-md transition">
+                Read My Message 💌 →
+              </button>
+            </div>
+
+            <p id="cakeCutMessage" class="hidden mt-3 font-bold text-rose-600 text-sm sm:text-base bg-pink-50 px-4 py-2 rounded-full border border-pink-300">
+              🎉 Yay!! Happy Birthday Princess! Crackers & wishes just for you! 🎆💖
+            </p>
+          </div>
+
+          <div class="flex md:flex-col gap-3">
+            <div class="photo-sticker" style="transform: rotate(7deg);">
+              <div class="sticker-img-wrap">
+                <div class="sticker-fallback" data-photo="photos/photo6.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 6 🍓</span></div>
+              </div>
+              <div class="sticker-caption">My Favorite 💕</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: WORD-BY-WORD MESSAGE ==================== -->
+    <section id="page4" class="page w-full flex-col items-center text-center gap-5">
+      <div class="cute-card rounded-3xl p-6 sm:p-10 max-w-2xl w-full relative">
+        <!-- Corner Stickers -->
+        <div class="flex justify-between items-center mb-4 gap-2">
+          <div class="photo-sticker" style="transform: rotate(-8deg);">
+            <div class="sticker-img-wrap">
+              <div class="sticker-fallback" data-photo="photos/photo7.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 7 💕</span></div>
+            </div>
+            <div class="sticker-caption">My Heart ❤️</div>
+          </div>
+
+          <div>
+            <span class="text-3xl sm:text-4xl">💌</span>
+            <h2 class="font-cursive text-2xl sm:text-4xl text-rose-600 mt-1">
+              A Little Note For You
+            </h2>
+          </div>
+
+          <div class="photo-sticker" style="transform: rotate(8deg);">
+            <div class="sticker-img-wrap">
+              <div class="sticker-fallback" data-photo="photos/photo8.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 8 🌸</span></div>
+            </div>
+            <div class="sticker-caption">My Sunshine ✨</div>
+          </div>
+        </div>
+
+        <!-- Word-by-word Letter Box -->
+        <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-pink-300 rounded-2xl p-5 sm:p-7 text-left shadow-inner min-h-[180px]">
+          <p id="wordByWordBox" class="text-rose-900 font-semibold text-base sm:text-lg leading-relaxed"></p>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="btnReplayMsg" type="button" class="bg-white hover:bg-pink-50 text-rose-600 border-2 border-pink-300 font-cute text-sm sm:text-base px-5 py-2.5 rounded-full shadow-sm transition">
+            🔄 Replay Message
+          </button>
+          <button id="btnToPage5" type="button" class="btn-cute font-cute text-base sm:text-lg px-7 py-3 rounded-full">
+            One Last Surprise 💖 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: ENDING PAGE ==================== -->
+    <section id="page5" class="page w-full flex-col items-center text-center gap-6">
+      <div class="cute-card rounded-3xl p-6 sm:p-10 max-w-2xl w-full">
+        <div class="text-4xl sm:text-5xl mb-2">🥳💖👑</div>
+        <h2 class="font-cursive text-3xl sm:text-5xl text-rose-600 mb-3">
+          Happy Birthday Once Again!
+        </h2>
+        <p class="font-cute text-base sm:text-lg text-rose-800 max-w-lg mx-auto mb-6 leading-relaxed">
+          Thank you for making every single day brighter just by being you. I love you so much, today and always! ❤️✨
+        </p>
+
+        <!-- Cute Sticker Collage -->
+        <div class="flex flex-wrap justify-center gap-4 mb-7">
+          <div class="photo-sticker" style="transform: rotate(-6deg);">
+            <div class="sticker-img-wrap">
+              <div class="sticker-fallback" data-photo="photos/photo9.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 9 🎀</span></div>
+            </div>
+            <div class="sticker-caption">Cutie Pie 🌸</div>
+          </div>
+          <div class="photo-sticker" style="transform: rotate(4deg);">
+            <div class="sticker-img-wrap">
+              <div class="sticker-fallback" data-photo="photos/photo10.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 10 🍓</span></div>
+            </div>
+            <div class="sticker-caption">My Princess 👑</div>
+          </div>
+          <div class="photo-sticker" style="transform: rotate(-4deg);">
+            <div class="sticker-img-wrap">
+              <div class="sticker-fallback" data-photo="photos/photo11.jpg"><span style="font-size:28px;margin-bottom:4px;">📸</span><span>Her Cute Photo 11 💖</span></div>
+            </div>
+            <div class="sticker-caption">Forever Us 💕</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btnMoreCrackers" type="button" class="btn-cute font-cute text-base sm:text-lg px-6 py-3 rounded-full">
+            🎆 Pop More Crackers!
+          </button>
+          <button id="btnRestart" type="button" class="bg-white hover:bg-pink-50 text-rose-600 border-2 border-pink-300 font-cute text-base sm:text-lg px-6 py-3 rounded-full shadow-sm transition">
+            🔄 Start From Page 1
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ✏️ CUSTOMIZE YOUR BIRTHDAY MESSAGE HERE (Page 4)
+    // Replace the text inside the quotes with your own heartfelt message!
+    // =========================================================================
+    const PERSONAL_MESSAGE =
+      "Happy Birthday to the most amazing girl in my world! Every moment with you feels like magic, and your smile is my absolute favorite thing to see. I hope this year brings you endless happiness, laughter, and everything your heart desires. No matter what, I'll always be right here cheering for you and loving you more every single day. Happy Birthday, my princess! 💖🎂✨";
+
+    // State
+    let currentPage = 1;
+    let soundEnabled = true;
+    let cakeWasCut = false;
+    let wordTimer = null;
+    let audioCtx = null;
+
+    // Auto-load real photos from photos/photo1.jpg..photo6.jpg when hosted on GitHub Pages
+    function loadStickerPhotos() {
+      document.querySelectorAll('[data-photo]').forEach((fb) => {
+        const src = fb.getAttribute('data-photo');
+        const wrap = fb.parentElement;
+        if (!src || !wrap) return;
+        const probe = new Image();
+        probe.alt = 'Birthday memory';
+        probe.onload = () => {
+          fb.style.display = 'none';
+          wrap.appendChild(probe);
+        };
+        probe.src = src;
+      });
+    }
+
+    // Simple Web Audio cute chime & cracker pop (no external audio files needed)
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.08);
+        osc.stop(ctx.currentTime + idx * 0.08 + 0.36);
+      });
+    }
+
+    function playCrackerPop() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      for (let i = 0; i < 3; i++) {
+        const start = ctx.currentTime + i * 0.16;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240 - i * 30, start);
+        osc.frequency.exponentialRampToValueAtTime(45, start + 0.14);
+        gain.gain.setValueAtTime(0.22, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.16);
+      }
+    }
+
+    // Confetti & Crackers helper
+    function fireCrackers(big) {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#ff4d6d', '#ff758f', '#c9184a', '#ffb3c1', '#ffd166', '#ffffff'];
+      if (big) {
+        confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 }, colors });
+        setTimeout(() => {
+          confetti({ particleCount: 70, angle: 60, spread: 65, origin: { x: 0.05, y: 0.7 }, colors });
+          confetti({ particleCount: 70, angle: 120, spread: 65, origin: { x: 0.95, y: 0.7 }, colors });
+        }, 220);
+        setTimeout(() => {
+          confetti({ particleCount: 100, spread: 110, startVelocity: 42, origin: { y: 0.45 }, colors });
+        }, 500);
+      } else {
+        confetti({ particleCount: 45, spread: 65, origin: { y: 0.65 }, colors });
+      }
+    }
+
+    // Floating background hearts & floating photo stickers (photos 12-15 + extras)
+    function initFloatingHearts() {
+      const container = document.getElementById('floatingBg');
+      const symbols = ['💖', '💗', '💕', '❤️', '🌸', '✨', '🎀'];
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement('span');
+        span.className = 'float-item';
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.fontSize = (16 + Math.random() * 16) + 'px';
+        span.style.animationDuration = (10 + Math.random() * 10) + 's';
+        span.style.animationDelay = (-Math.random() * 12) + 's';
+        container.appendChild(span);
+      }
+
+      const floatingPhotos = [
+        { num: 12, label: 'Floating Pic 12 💕', left: '4%', dur: '17s', delay: '-2s', sway: '22px' },
+        { num: 13, label: 'Floating Pic 13 🌸', left: '84%', dur: '19s', delay: '-8s', sway: '-24px' },
+        { num: 14, label: 'Floating Pic 14 🍓', left: '14%', dur: '22s', delay: '-14s', sway: '18px' },
+        { num: 15, label: 'Floating Pic 15 🎀', left: '76%', dur: '18s', delay: '-5s', sway: '-20px' },
+        { num: 12, label: 'Floating Pic 12 💖', left: '90%', dur: '23s', delay: '-16s', sway: '-16px' },
+        { num: 15, label: 'Floating Pic 15 ✨', left: '2%', dur: '21s', delay: '-11s', sway: '20px' }
+      ];
+
+      floatingPhotos.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'float-photo-sticker';
+        card.style.left = p.left;
+        card.style.animationDuration = p.dur;
+        card.style.animationDelay = p.delay;
+        card.style.setProperty('--sway', p.sway);
+        card.style.setProperty('--r-start', (idx % 2 === 0 ? -10 : 10) + 'deg');
+        card.style.setProperty('--r-mid', (idx % 2 === 0 ? 7 : -7) + 'deg');
+        card.style.setProperty('--r-end', (idx % 2 === 0 ? -8 : 8) + 'deg');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'sticker-img-wrap';
+
+        const fb = document.createElement('div');
+        fb.className = 'sticker-fallback';
+        fb.setAttribute('data-photo', 'photos/photo' + p.num + '.jpg');
+        fb.innerHTML = '<span style="font-size:20px;margin-bottom:2px;">📸</span><span>' + p.label + '</span>';
+
+        wrap.appendChild(fb);
+        card.appendChild(wrap);
+        container.appendChild(card);
+      });
+    }
+
+    // Navigation between the 5 pages
+    function goToPage(pageNum) {
+      currentPage = pageNum;
+      document.querySelectorAll('.page').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById('page' + pageNum);
+      if (target) target.classList.add('active');
+
+      // Update indicator & dots
+      document.getElementById('pageIndicator').textContent = 'Page ' + pageNum + ' of 5';
+      const dots = document.querySelectorAll('#progressDots span');
+      dots.forEach((dot, idx) => {
+        if (idx + 1 === pageNum) {
+          dot.className = 'w-5 h-2.5 rounded-full bg-rose-500 transition-all';
+        } else if (idx + 1 < pageNum) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-300 transition-all';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-pink-200 transition-all';
+        }
+      });
+
+      const backBtn = document.getElementById('backBtn');
+      if (pageNum > 1) {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      if (pageNum === 4) {
+        startWordByWord();
+      }
+      if (pageNum === 5) {
+        fireCrackers(true);
+        playChime();
+      }
+    }
+
+    // Word-by-word reveal for Page 4
+    function startWordByWord() {
+      if (wordTimer) {
+        clearInterval(wordTimer);
+        wordTimer = null;
+      }
+      const box = document.getElementById('wordByWordBox');
+      box.innerHTML = '';
+      const words = PERSONAL_MESSAGE.trim().split(/\s+/);
+      const spans = words.map((w) => {
+        const s = document.createElement('span');
+        s.className = 'word-span';
+        s.textContent = w;
+        box.appendChild(s);
+        return s;
+      });
+
+      let idx = 0;
+      wordTimer = setInterval(() => {
+        if (idx >= spans.length) {
+          clearInterval(wordTimer);
+          wordTimer = null;
+          return;
+        }
+        spans[idx].classList.add('visible');
+        idx++;
+      }, 175);
+    }
+
+    // Cut the cake handler for Page 3
+    function cutTheCake() {
+      const cakeEl = document.getElementById('cakeTrigger');
+      if (!cakeEl.classList.contains('cake-cut')) {
+        cakeEl.classList.add('cake-cut');
+      }
+      cakeWasCut = true;
+      playCrackerPop();
+      playChime();
+      fireCrackers(true);
+      document.getElementById('cakeCutMessage').classList.remove('hidden');
+      document.getElementById('btnToPage4').classList.remove('hidden');
+      document.getElementById('cakeHint').textContent = '🎂 Cake is cut! Make sure to read your message next 💌';
+    }
+
+    // Wire up all controls
+    document.getElementById('btnMadeWish').addEventListener('click', () => {
+      playChime();
+      fireCrackers(false);
+      setTimeout(() => goToPage(2), 320);
+    });
+
+    document.getElementById('btnOpenSurprise').addEventListener('click', () => {
+      playChime();
+      fireCrackers(false);
+      setTimeout(() => goToPage(3), 260);
+    });
+
+    document.getElementById('cakeTrigger').addEventListener('click', cutTheCake);
+    document.getElementById('btnCutCake').addEventListener('click', cutTheCake);
+
+    document.getElementById('btnToPage4').addEventListener('click', () => {
+      playChime();
+      goToPage(4);
+    });
+
+    document.getElementById('btnReplayMsg').addEventListener('click', () => {
+      playChime();
+      startWordByWord();
+    });
+
+    document.getElementById('btnToPage5').addEventListener('click', () => {
+      goToPage(5);
+    });
+
+    document.getElementById('btnMoreCrackers').addEventListener('click', () => {
+      playCrackerPop();
+      fireCrackers(true);
+    });
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      cakeWasCut = false;
+      document.getElementById('cakeTrigger').classList.remove('cake-cut');
+      document.getElementById('cakeCutMessage').classList.add('hidden');
+      document.getElementById('btnToPage4').classList.add('hidden');
+      document.getElementById('cakeHint').textContent = 'Tap the cake or the button below!';
+      goToPage(1);
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊 Sound: On' : '🔇 Sound: Off';
+      if (soundEnabled) playChime();
+    });
+
+    initFloatingHearts();
+    loadStickerPhotos();
+  </script>
+</body>
+</html>
